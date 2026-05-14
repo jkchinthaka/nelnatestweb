@@ -18,6 +18,7 @@ import PartnerStrip from '../components/PartnerStrip.jsx'
 import BrandStripeImage from '../components/BrandStripeImage.jsx'
 import AnimatedCTASection from '../components/AnimatedCTASection.jsx'
 import TestimonialCarousel from '../components/TestimonialCarousel.jsx'
+import Farm3DSection from '../components/Farm3DSection.jsx'
 import NewsCard from '../components/NewsCard.jsx'
 import Counter from '../components/Counter.jsx'
 import { ErrorState, Skeleton } from '../components/ui/index.js'
@@ -131,7 +132,7 @@ function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1, duration: 0.3 }}
-                  className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 bg-white backdrop-blur-md p-8 rounded-3xl shadow-xl border border-slate-200"
+                  className="grid grid-cols-2 gap-4 rounded-3xl border border-slate-200 bg-white/95 p-6 shadow-[0_24px_54px_-32px_rgba(15,23,42,0.62)] backdrop-blur-md md:grid-cols-4 md:gap-8 md:p-8"
                >
                   {[
                      { value: 200, suffix: '+', label: 'Contract Farmers', color: 'text-brand-700' },
@@ -143,7 +144,7 @@ function Home() {
                         <div className={`text-2xl md:text-3xl font-display font-bold ${stat.color} mb-1 group-hover:scale-110 transition-transform`}>
                            {stat.text || <Counter to={stat.value} suffix={stat.suffix} />}
                         </div>
-                        <div className="text-xs font-bold text-slate-600 uppercase tracking-wider group-hover:text-slate-800 transition-colors">
+                        <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600 transition-colors group-hover:text-slate-800 md:text-xs">
                            {stat.label}
                         </div>
                      </div>
@@ -225,6 +226,8 @@ function Home() {
                </div>
             </div>
          </section>
+
+         <Farm3DSection />
 
          <BrandStripeImage variant="green" />
 
@@ -308,9 +311,9 @@ function Home() {
                   {processCards.map((item, idx) => (
                      <motion.div
                         key={idx}
-                        whileHover={{ y: -10 }}
+                        whileHover={{ y: -10, rotateX: 2, rotateY: -2 }}
                         transition={{ duration: 0.3 }}
-                        className="group rounded-3xl overflow-hidden bg-white shadow-lg border border-slate-200"
+                        className="group [transform-style:preserve-3d] rounded-3xl overflow-hidden bg-white shadow-lg border border-slate-200"
                      >
                         <div className="h-48 overflow-hidden">
                            <img

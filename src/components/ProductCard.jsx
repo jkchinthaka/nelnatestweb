@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, MessageCircle, Package, Snowflake } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { Badge, Button } from './ui/index.js'
 
 const whatsappNumber = '94762718923'
@@ -28,18 +29,81 @@ function ProductCard({ product, view = 'grid', onQuickView }) {
   const detailPath = `/products/${product.slug || product.id}`
   const badges = deriveBadges(product)
   const isList = view === 'list'
+  const prefersReducedMotion = useReducedMotion()
+  const [tiltEnabled, setTiltEnabled] = useState(false)
+
+  const pointerX = useMotionValue(0.5)
+  const pointerY = useMotionValue(0.5)
+
+  const rotateX = useTransform(pointerY, [0, 1], [6, -6])
+  const rotateY = useTransform(pointerX, [0, 1], [-7, 7])
+
+  const smoothRotateX = useSpring(rotateX, { stiffness: 170, damping: 18, mass: 0.45 })
+  const smoothRotateY = useSpring(rotateY, { stiffness: 170, damping: 18, mass: 0.45 })
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return
+    }
+
+    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 960px)')
+    const update = () => setTiltEnabled(mediaQuery.matches)
+
+    update()
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', update)
+      return () => mediaQuery.removeEventListener('change', update)
+    }
+
+    mediaQuery.addListener(update)
+    return () => mediaQuery.removeListener(update)
+  }, [])
+
+  const enableTilt = tiltEnabled && !prefersReducedMotion && !isList
+
+  const handlePointerMove = (event) => {
+    if (!enableTilt) {
+      return
+    }
+
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width
+    const y = (event.clientY - bounds.top) / bounds.height
+    pointerX.set(x)
+    pointerY.set(y)
+  }
+
+  const handlePointerLeave = () => {
+    pointerX.set(0.5)
+    pointerY.set(0.5)
+  }
 
   const message = encodeURIComponent(`Hello Nelna team, I need more information about ${product.name}.`)
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${message}`
 
   return (
     <motion.article
-      whileHover={{ y: -4 }}
-      className={`group overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card-fill)] shadow-card transition hover:shadow-card-hover ${
+      onMouseMove={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+      whileHover={enableTilt ? { y: -8 } : { y: -4 }}
+      style={
+        enableTilt
+          ? {
+              rotateX: smoothRotateX,
+              rotateY: smoothRotateY,
+              transformPerspective: 1200,
+            }
+          : undefined
+      }
+      className={`group [transform-style:preserve-3d] overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card-fill)] shadow-card transition hover:shadow-card-hover ${
         isList ? 'grid gap-4 md:grid-cols-[260px_1fr]' : 'flex h-full flex-col'
       }`}
     >
-      <div className={`relative overflow-hidden bg-slate-100 ${isList ? 'h-full min-h-[230px]' : 'h-64'}`}>
+      <div
+        className={`relative overflow-hidden bg-slate-100 ${isList ? 'h-full min-h-[230px]' : 'h-64'}`}
+        style={enableTilt ? { transform: 'translateZ(24px)' } : undefined}
+      >
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
@@ -66,7 +130,7 @@ function ProductCard({ product, view = 'grid', onQuickView }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-4 p-5" style={enableTilt ? { transform: 'translateZ(18px)' } : undefined}>
         <div>
           <h3 className="font-display text-xl font-bold text-slate-950">{product.name}</h3>
           <p className="mt-2 text-sm leading-relaxed text-slate-800 line-clamp-3">{product.description}</p>

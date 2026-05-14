@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Pause, Play, ChevronRight } from 'lucide-react'
+import { Pause, Play, ChevronRight, ShieldCheck, Snowflake, Award } from 'lucide-react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, EffectFade, Pagination } from 'swiper/modules'
 import 'swiper/css'
@@ -50,6 +50,44 @@ const fallbackSlides = [
   },
 ]
 
+const qualityHighlights = [
+  {
+    icon: ShieldCheck,
+    title: 'Certified Safety',
+    detail: 'ISO 22000, HACCP, GMP and Halal-compliant controls.',
+  },
+  {
+    icon: Snowflake,
+    title: 'Cold-Chain Integrity',
+    detail: 'Temperature protected handling from processing to delivery.',
+  },
+  {
+    icon: Award,
+    title: 'Trusted Since 1998',
+    detail: 'A respected Sri Lankan poultry brand for homes and HORECA.',
+  },
+]
+
+function splitHeroTitle(title) {
+  const lines = String(title || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  if (lines.length === 0) {
+    return { leading: fallbackSlides[0].title, accent: '' }
+  }
+
+  if (lines.length === 1) {
+    return { leading: lines[0], accent: '' }
+  }
+
+  return {
+    leading: lines.slice(0, -1).join(' '),
+    accent: lines[lines.length - 1],
+  }
+}
+
 function HeroSlider() {
   const { t } = useTranslation()
   const prefersReducedMotion = useReducedMotion()
@@ -64,14 +102,22 @@ function HeroSlider() {
     return fallbackSlides
   }, [translatedSlides])
 
+  const contactLabel = t('cta.contactUs', { ns: 'common', defaultValue: 'Contact Us' })
+
   return (
-    <section className="relative min-h-[620px] overflow-hidden bg-brand-green-950 pt-16 md:pt-20">
+    <section className="relative min-h-[650px] overflow-hidden bg-brand-green-950 pt-16 md:pt-20">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_16%_18%,rgba(248,188,36,0.2),transparent_42%),radial-gradient(circle_at_90%_20%,rgba(218,35,40,0.16),transparent_40%)]" />
+
       <Swiper
         modules={[Autoplay, EffectFade, Pagination]}
         effect="fade"
         speed={prefersReducedMotion ? 0 : 700}
         loop
-        pagination={{ clickable: true }}
+        pagination={{
+          clickable: true,
+          renderBullet: (index, className) =>
+            `<span data-index="${index}" class="${className} !h-2 !w-2 !bg-white/80 !opacity-45 transition-opacity duration-300"></span>`,
+        }}
         autoplay={
           paused || prefersReducedMotion
             ? false
@@ -87,8 +133,11 @@ function HeroSlider() {
       >
         {slides.map((slide, index) => {
           const image = slideImages[index % slideImages.length]
+          const { leading, accent } = splitHeroTitle(slide.title)
+          const HeadingTag = index === 0 ? 'h1' : 'h2'
+
           return (
-            <SwiperSlide key={`hero-slide-${index}`} className="relative min-h-[620px]">
+            <SwiperSlide key={`hero-slide-${index}`} className="relative min-h-[650px]">
               <div className="absolute inset-0">
                 <picture>
                   <source srcSet={image.avif} type="image/avif" />
@@ -96,40 +145,107 @@ function HeroSlider() {
                   <img
                     src={image.fallback}
                     alt={slide.title || 'Nelna Farm premium poultry production'}
-                    className="h-full w-full object-cover"
+                    className={`h-full w-full object-cover object-center ${prefersReducedMotion ? '' : 'animate-ken-burns'}`}
                     loading={index === 0 ? 'eager' : 'lazy'}
                   />
                 </picture>
-                <div className="absolute inset-0 bg-gradient-to-r from-brand-green-950/96 via-brand-green-900/86 to-brand-green-900/56" />
+                <div className="absolute inset-0 bg-gradient-to-r from-brand-green-950/96 via-brand-green-900/82 to-brand-green-900/46" />
+                <div className="absolute inset-y-0 right-0 hidden w-[44%] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_68%)] lg:block" />
               </div>
 
-              <div className="relative z-10 mx-auto flex min-h-[620px] max-w-7xl items-end px-4 pb-14 pt-12 sm:px-6 lg:px-8">
+              <div className="relative z-10 mx-auto flex min-h-[650px] max-w-7xl items-end px-4 pb-12 pt-12 sm:px-6 lg:px-8">
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.24 }}
-                  className="w-full max-w-4xl"
+                  transition={{ duration: 0.3 }}
+                  className="grid w-full gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
                 >
-                  <h1 className="sr-only">{slide.title || fallbackSlides[0].title}</h1>
-                  <p className="sr-only">{slide.subtitle || fallbackSlides[0].subtitle}</p>
+                  <div className="max-w-3xl">
+                    <p className="inline-flex items-center rounded-full border border-white/45 bg-white/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.16em] text-brand-yellow-100">
+                      Premium Sri Lankan Poultry Brand
+                    </p>
 
-                  <div className="rounded-2xl border border-white/35 bg-brand-green-950/52 p-3.5 shadow-[0_20px_44px_-24px_rgba(0,0,0,0.8)] backdrop-blur-md md:p-4">
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                      <Link to="/products" className="btn-primary w-full justify-center px-6 py-3.5 text-sm sm:w-auto md:text-base">
-                      Explore Products
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <HeadingTag className="mt-5 text-4xl font-display font-extrabold leading-[1.04] text-white sm:text-5xl md:text-[3.6rem]">
+                      {leading}
+                      {accent ? (
+                        <span className="block bg-gradient-to-r from-brand-yellow-300 via-brand-yellow-200 to-brand-yellow-100 bg-clip-text text-transparent">
+                          {accent}
+                        </span>
+                      ) : null}
+                    </HeadingTag>
+
+                    <p className="mt-6 max-w-2xl text-base font-medium leading-relaxed text-slate-100 sm:text-lg md:text-[1.14rem]">
+                      {slide.subtitle || fallbackSlides[0].subtitle}
+                    </p>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                      <Link to="/products" className="btn-primary px-7 py-3 text-sm shadow-float md:text-base">
+                        {slide.button || 'Explore Products'}
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
-                      <Link to="/contact" className="btn-secondary w-full justify-center px-6 py-3.5 text-sm sm:w-auto md:text-base">
-                      Contact Sales
+
+                      <Link to="/contact" className="btn-secondary px-7 py-3 text-sm md:text-base">
+                        {contactLabel}
                       </Link>
+
                       <Link
-                        to="/product-finder"
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-pill border border-white/80 bg-white/12 px-6 py-3.5 text-sm font-bold text-white transition hover:border-brand-yellow-300 hover:bg-brand-green-900/55 hover:text-brand-yellow-100 sm:w-auto md:text-base"
+                        to="/quality-safety"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-pill border border-white/85 bg-black/24 px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:border-brand-yellow-300 hover:bg-black/40 md:text-base"
                       >
-                        Find Products Near You
+                        Our Standards
                       </Link>
                     </div>
+
+                    <div className="mt-6 flex flex-wrap gap-2.5">
+                      {['Nationwide Delivery', 'Bio-secure Farms', 'Trusted by Hotels & Retail'].map((item) => (
+                        <span
+                          key={`${index}-${item}`}
+                          className="inline-flex items-center rounded-pill border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-white"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+
+                  <motion.aside
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : {
+                            y: [0, -8, 0],
+                          }
+                    }
+                    transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="hidden h-fit rounded-3xl border border-white/35 bg-white/10 p-5 shadow-[0_28px_55px_-32px_rgba(0,0,0,0.88)] backdrop-blur-md lg:block"
+                  >
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-yellow-100">
+                      Why Food Businesses Choose Nelna
+                    </p>
+
+                    <div className="mt-4 space-y-3.5">
+                      {qualityHighlights.map((item) => (
+                        <article key={item.title} className="rounded-2xl border border-white/26 bg-black/15 p-3.5">
+                          <div className="flex items-start gap-3">
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-yellow-100 text-brand-green-900">
+                              <item.icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div>
+                              <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                              <p className="mt-1 text-xs font-medium leading-relaxed text-slate-100">{item.detail}</p>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+
+                    <Link
+                      to="/product-finder"
+                      className="mt-4 inline-flex w-full items-center justify-center rounded-pill border border-brand-yellow-300 bg-brand-yellow-100/90 px-5 py-2.5 text-sm font-bold text-brand-green-900 transition hover:bg-brand-yellow-100"
+                    >
+                      Find Products Near You
+                    </Link>
+                  </motion.aside>
                 </motion.div>
               </div>
             </SwiperSlide>
